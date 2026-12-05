@@ -2,6 +2,7 @@ USE Education;
 GO
 IF DB_NAME() <> N'Education' SET NOEXEC ON;
 GO
+DROP TABLE IF EXISTS dbo.Fact_Withdrawal_Risk;
 DROP TABLE IF EXISTS dbo.Fact_VLE_Activity;
 DROP TABLE IF EXISTS dbo.Fact_Assessment;
 DROP TABLE IF EXISTS dbo.Fact_Enrollment;
@@ -33,7 +34,6 @@ CREATE TABLE dbo.Dim_Student (
 CREATE TABLE dbo.Dim_Assessment (
     assessment_key int IDENTITY(1,1) CONSTRAINT PK_Dim_Assessment PRIMARY KEY,
     id_assessment int NOT NULL CONSTRAINT UQ_Dim_Assessment UNIQUE,
-    course_key int NOT NULL CONSTRAINT FK_DimAssessment_Course REFERENCES dbo.Dim_Course(course_key),
     assessment_type nvarchar(20) NULL,
     due_day int NULL,
     weight decimal(6,2) NULL);
@@ -41,7 +41,6 @@ CREATE TABLE dbo.Dim_Assessment (
 CREATE TABLE dbo.Dim_Activity (
     activity_key int IDENTITY(1,1) CONSTRAINT PK_Dim_Activity PRIMARY KEY,
     id_site int NOT NULL CONSTRAINT UQ_Dim_Activity UNIQUE,
-    course_key int NOT NULL CONSTRAINT FK_DimActivity_Course REFERENCES dbo.Dim_Course(course_key),
     activity_type nvarchar(50) NULL,
     week_from int NULL,
     week_to int NULL);
@@ -78,8 +77,23 @@ CREATE TABLE dbo.Fact_VLE_Activity (
     activity_key int NOT NULL CONSTRAINT FK_FactVle_Activity REFERENCES dbo.Dim_Activity(activity_key),
     activity_day int NOT NULL,
     sum_click int NOT NULL);
+
+CREATE TABLE dbo.Fact_Withdrawal_Risk (
+    risk_key int IDENTITY(1,1) CONSTRAINT PK_Fact_Withdrawal_Risk PRIMARY KEY,
+    enrollment_key int NOT NULL CONSTRAINT UQ_Fact_Withdrawal_Risk UNIQUE,
+    student_key int NOT NULL CONSTRAINT FK_FactRisk_Student REFERENCES dbo.Dim_Student(student_key),
+    course_key int NOT NULL CONSTRAINT FK_FactRisk_Course REFERENCES dbo.Dim_Course(course_key),
+    scored_on_day int NOT NULL,
+    clicks_30 int NOT NULL,
+    active_days_30 int NOT NULL,
+    assessments_30 int NOT NULL,
+    avg_score_30 decimal(5,2) NULL,
+    risk_score decimal(5,3) NOT NULL,
+    risk_level nvarchar(10) NOT NULL,
+    warning_signs nvarchar(200) NOT NULL,
+    actual_withdrawn bit NOT NULL);
 GO
 SET NOEXEC OFF;
 GO
-IF DB_NAME() = N'Education' PRINT 'Star schema tables created (empty). Next: run S3_Build_Star_Schema.sql.'
+IF DB_NAME() = N'Education' PRINT 'Star schema tables created (empty). Next: run the SSIS package EDU_Staging.dtsx, then the notebook OULAD_Withdrawal_Prediction.ipynb.'
 ELSE PRINT 'FAILED: Education does not exist.';

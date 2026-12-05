@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduInsight | Why do students withdraw?</title>
+<style>
+  :root {
+    --navy: #173f73; --ink: #1d2430; --muted: #5f6673; --line: #e3e6eb; --bg: #f7f8fa; --card: #ffffff;
+    --passed: #1d9e75; --distinction: #7f77dd; --failed: #a3a19a; --withdrawn: #d85a30;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+  #progress { position: fixed; top: 0; left: 0; height: 4px; width: 0; background: var(--navy); z-index: 10; }
+  header.brand { position: fixed; top: 14px; left: 24px; z-index: 9; font-family: "Times New Roman", serif; font-weight: 700; font-size: 20px; color: var(--navy); }
+  section { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 90px 24px; }
+  .wrap { width: 100%; max-width: 900px; }
+  .step { font-size: 14px; color: var(--navy); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; margin: 0 0 10px; }
+  h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1.1; margin: 0 0 18px; color: var(--navy); }
+  h2 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.25; margin: 0 0 14px; }
+  .lead { font-size: clamp(18px, 2.2vw, 22px); color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .hl-w { color: var(--withdrawn); } .hl-p { color: var(--passed); } .hl-n { color: var(--navy); }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform .9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .hint { margin-top: 50px; color: var(--muted); font-size: 15px; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(8px); } }
+  #hero { background: var(--card); }
+  #dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 8px; max-width: 620px; margin: 10px 0 22px; }
+  .dot { aspect-ratio: 1; border-radius: 50%; background: var(--line); transition: background .35s ease; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px; }
+  svg text { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .duo .card p { margin: 0; }
+  .big { font-size: clamp(52px, 8vw, 84px); font-weight: 700; line-height: 1.1; }
+  .factor { margin: 0 0 26px; }
+  .factor p { margin: 0 0 8px; font-size: 19px; }
+  .bars { display: grid; grid-template-columns: 190px 1fr 56px; gap: 6px 12px; align-items: center; font-size: 14px; color: var(--muted); }
+  .bar { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
+  .bar b { display: block; height: 100%; width: 0; border-radius: 7px; transition: width 1.2s ease; }
+  .fade { opacity: 0; transition: opacity .7s ease; }
+  .fade.on { opacity: 1; }
+  .countdown { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 26px; }
+  .countdown .days { font-size: clamp(64px, 10vw, 104px); font-weight: 700; color: var(--navy); line-height: 1; margin: 0; }
+  .countdown p.txt { font-size: 19px; margin: 0; max-width: 460px; }
+  .replay { margin-top: 18px; font: inherit; font-size: 14px; color: var(--navy); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 16px; cursor: pointer; }
+  .replay:hover { border-color: var(--navy); }
+  .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 10px; }
+  .actions .card h3 { margin: 0 0 6px; font-size: 19px; color: var(--navy); }
+  .actions .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .cta { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .btn { display: inline-block; background: var(--navy); color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; padding: 14px 28px; border-radius: 10px; transition: background .2s ease, transform .2s ease; }
+  .btn:hover { background: #0f2d55; transform: translateY(-2px); }
+  .cta span { color: var(--muted); font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 20px 50px; }
+  @media (max-width: 720px) { .bars { grid-template-columns: 120px 1fr 48px; } #dots { gap: 5px; } }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="brand">EduInsight</header>
+
+<section id="hero">
+  <div class="wrap reveal">
+    <p class="step">EduInsight · A data story</p>
+    <h1>Why do students withdraw?</h1>
+    <p class="lead">The story of <b class="num hl-n" data-v="enrollments">0</b> enrollments by <b class="num hl-n" data-v="students">0</b> students at an online university: when withdrawal starts, and how early we can see it coming.</p>
+    <p class="hint">Scroll down</p>
+  </div>
+</section>
+
+<section id="s1">
+  <div class="wrap reveal">
+    <p class="step">1 · The big picture</p>
+    <h2><span class="num" data-v="enrollments">0</span> enrollments.<br><span class="hl-w" id="oneIn"></span></h2>
+    <div id="dots"></div>
+    <div class="legend" id="legend"></div>
+    <p class="note">Each dot is about half a percent of all enrollments.</p>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="wrap reveal">
+    <p class="step">2 · The gap shows up in week one</p>
+    <h2 id="weekTitle"></h2>
+    <p class="lead" id="weekLead"></p>
+    <div class="card"><svg id="chart" viewBox="0 0 820 360" style="width:100%"></svg></div>
+    <p class="note">Average clicks on the learning platform per enrollment, week by week from the course start.</p>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="wrap reveal">
+    <p class="step">3 · The first assignment</p>
+    <h2 id="taskTitle"></h2>
+    <div class="duo">
+      <div class="card"><p>Submitted the first assignment</p><p class="big hl-p num" id="taskYes">0%</p><p>withdrew in the end</p></div>
+      <div class="card"><p>Missed the first assignment</p><p class="big hl-w num" id="taskNo">0%</p><p>withdrew in the end</p></div>
+    </div>
+    <p class="note" id="taskNote"></p>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="wrap reveal">
+    <p class="step">4 · Who is most at risk?</p>
+    <h2>Not every student starts from the same place.</h2>
+    <div id="factors" style="margin-top:26px"></div>
+  </div>
+</section>
+
+<section id="s5">
+  <div class="wrap reveal">
+    <p class="step">5 · One student</p>
+    <h2 id="stTitle"></h2>
+    <p class="lead" id="stLead"></p>
+    <div class="card"><svg id="timeline" viewBox="0 0 820 300" style="width:100%"></svg></div>
+    <div class="countdown fade" id="countdown">
+      <p class="days num"><span id="leadDays">0</span> days</p>
+      <p class="txt" id="leadText"></p>
+    </div>
+    <button class="replay" id="replay">Replay</button>
+    <p class="note" id="stNote"></p>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="wrap reveal">
+    <p class="step">6 · So what?</p>
+    <h2>Withdrawal is not a surprise. It shows up weeks before it happens.</h2>
+    <p class="lead">From this data, there are three things the university could start doing tomorrow:</p>
+    <div class="actions">
+      <div class="card"><h3>Reach out in week one</h3><p>Any student whose platform activity is far below their classmates in the first two weeks gets a message or a call.</p></div>
+      <div class="card"><h3>Remind before the first assignment</h3><p id="actTask"></p></div>
+      <div class="card"><h3>Review the study load</h3><p id="actLoad"></p></div>
+    </div>
+    <div class="cta">
+      <a class="btn" id="dashLink" href="../04_PowerBI/OULAD_Dashboard.pbix">See the live dashboard</a>
+      <span>Explore every course, student group and week in Power BI.</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Data from the Education star schema (OULAD) · Numbers refresh by running build_data.py · EduInsight
+</footer>
+
+<script src="data.js"></script>
+<script>
+const D = window.STORY;
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const pct = r => Math.round(r * 100) + "%";
+const $ = id => document.getElementById(id);
+const COLORS = { DISTINCTION: "var(--distinction)", PASS: "var(--passed)", FAIL: "var(--failed)", WITHDRAWN: "var(--withdrawn)" };
+const LABELS = { DISTINCTION: "Distinction", PASS: "Pass", FAIL: "Fail", WITHDRAWN: "Withdrawn" };
+const title = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/ Region$/, "");
+
+function countUp(el, to, suffix = "", ms = 1400) {
+  const t0 = performance.now();
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(to * e) + suffix;
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+const wdRate = D.outcomes.WITHDRAWN / D.enrollments;
+$("oneIn").textContent = `Almost 1 in ${Math.round(1 / wdRate)} withdrew.`;
+
+const order = ["DISTINCTION", "PASS", "FAIL", "WITHDRAWN"];
+const raw = order.map(k => D.outcomes[k] / D.enrollments * 200);
+const counts = raw.map(Math.floor);
+raw.map((v, i) => [v - counts[i], i]).sort((a, b) => b[0] - a[0])
+  .slice(0, 200 - counts.reduce((a, b) => a + b, 0)).forEach(([, i]) => counts[i]++);
+const dotColors = order.flatMap((k, i) => Array(counts[i]).fill(COLORS[k]));
+const dotsEl = $("dots");
+dotColors.forEach(() => { const d = document.createElement("div"); d.className = "dot"; dotsEl.appendChild(d); });
+$("legend").innerHTML = order.map(k =>
+  `<span><i style="background:${COLORS[k]}"></i>${LABELS[k]} <b class="num">${fmt(D.outcomes[k])}</b> <span class="num" style="color:var(--muted)">(${pct(D.outcomes[k] / D.enrollments)})</span></span>`).join("");
+function paintDots() { [...dotsEl.children].forEach((d, i) => setTimeout(() => d.style.background = dotColors[i], i * 12)); }
+
+const W = D.weekly, weeks = W.passed.length;
+const firstRatio = W.passed[0] / W.withdrawn[0];
+const goneWeek = W.withdrawn.findIndex((v, i) => i > 0 && v < W.passed[i] * 0.1);
+$("weekTitle").innerHTML = `In week one, students who passed were already <span class="hl-p">${firstRatio.toFixed(1)}x</span> more active.`;
+$("weekLead").textContent = `The gap was there before anyone had withdrawn. By week ${goneWeek}, students who later withdrew were doing less than a tenth of what passing students did.`;
+
+function drawChart() {
+  const svg = $("chart"), L = 50, R = 725, T = 20, B = 320;
+  const max = Math.max(...W.passed) * 1.1;
+  const x = i => L + (R - L) * i / (weeks - 1), y = v => B - (B - T) * v / max;
+  let h = `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#c9cdd4"/>`;
+  for (let i = 0; i < weeks; i += 5) h += `<text x="${x(i)}" y="${B + 24}" font-size="13" fill="#5f6673" text-anchor="middle">Week ${i}</text>`;
+  h += `<line x1="${x(goneWeek)}" y1="${T}" x2="${x(goneWeek)}" y2="${B}" stroke="#ba7517" stroke-dasharray="5 5"/>`;
+  h += `<text x="${x(goneWeek) + 8}" y="${T + 14}" font-size="13" fill="#854f0b">Week ${goneWeek}</text>`;
+  [["passed", "var(--passed)"], ["failed", "var(--failed)"], ["withdrawn", "var(--withdrawn)"]].forEach(([k, c]) => {
+    const d = W[k].map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    h += `<path class="ln" d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  });
+  const ends = [["passed", "#0f6e56", "Passed"], ["failed", "#5f5e5a", "Failed"], ["withdrawn", "#993c1d", "Withdrawn"]]
+    .map(([k, c, t]) => ({ c, t, y: y(W[k][weeks - 1]) })).sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 18) e.y = ends[i - 1].y + 18; });
+  ends.forEach(e => h += `<text x="${R + 8}" y="${e.y + 5}" font-size="14" font-weight="600" fill="${e.c}">${e.t}</text>`);
+  h += `<circle cx="${x(0)}" cy="${y(W.passed[0])}" r="6" fill="var(--passed)"/><circle cx="${x(0)}" cy="${y(W.withdrawn[0])}" r="6" fill="var(--withdrawn)"/>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll(".ln").forEach((p, i) => {
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+    p.getBoundingClientRect();
+    p.style.transition = `stroke-dashoffset 2.2s ease ${i * 0.25}s`;
+    p.style.strokeDashoffset = 0;
+  });
+}
+
+const FT = D.firstTask;
+$("taskTitle").innerHTML = `Students who missed the first assignment were <span class="hl-w">${(FT.missed.rate / FT.submitted.rate).toFixed(1)}x</span> more likely to withdraw.`;
+$("taskNote").textContent = `Based on ${fmt(FT.submitted.n + FT.missed.n)} enrollments that were still registered on the first assignment's due date.`;
+$("actTask").textContent = `${fmt(FT.missed.n)} enrollments missed the first assignment. A reminder two days before the deadline is the cheapest thing that could be done.`;
+
+const F = D.factors;
+const reg = r => title(r.name);
+const factorRows = [
+  { text: `Students taking more than 120 credits withdraw <b class="hl-w">${(F.credits.heavy.rate / F.credits.light.rate).toFixed(1)}x</b> as often as those taking 60 or fewer.`,
+    a: ["More than 120 credits", F.credits.heavy.rate], b: ["60 credits or fewer", F.credits.light.rate] },
+  { text: `Students with no formal qualifications withdraw <b class="hl-w">${pct(F.education.none.rate)}</b> of the time, against <b class="hl-p">${pct(F.education.postgrad.rate)}</b> for postgraduates.`,
+    a: ["No formal qualifications", F.education.none.rate], b: ["Postgraduate", F.education.postgrad.rate] },
+  { text: `Students from the most deprived 10% of areas withdraw <b class="hl-w">${pct(F.imd.poorest.rate)}</b> of the time; from the least deprived, <b class="hl-p">${pct(F.imd.richest.rate)}</b>.`,
+    a: ["Most deprived 10%", F.imd.poorest.rate], b: ["Least deprived 10%", F.imd.richest.rate] },
+  { text: `The surprise: repeating a course barely matters, <b>${pct(F.attempts.repeat.rate)}</b> against <b>${pct(F.attempts.first.rate)}</b> for first-timers.`,
+    a: ["Repeating the course", F.attempts.repeat.rate], b: ["First attempt", F.attempts.first.rate] },
+  { text: `And region: from <b class="hl-p">${pct(F.region.low.rate)}</b> in ${reg(F.region.low)} to <b class="hl-w">${pct(F.region.high.rate)}</b> in ${reg(F.region.high)}.`,
+    a: [reg(F.region.high), F.region.high.rate], b: [reg(F.region.low), F.region.low.rate] }
+];
+$("factors").innerHTML = factorRows.map(r => `<div class="factor"><p>${r.text}</p><div class="bars">
+  <span>${r.a[0]}</span><div class="bar"><b data-w="${r.a[1]}" style="background:var(--withdrawn)"></b></div><span class="num">${pct(r.a[1])}</span>
+  <span>${r.b[0]}</span><div class="bar"><b data-w="${r.b[1]}" style="background:var(--navy)"></b></div><span class="num">${pct(r.b[1])}</span>
+</div></div>`).join("");
+$("actLoad").textContent = `${fmt(F.credits.heavy.n)} enrollments were by students taking more than 120 credits, and half of them withdrew. That deserves academic advice at registration.`;
+
+const WN = D.warning, ST = WN.student, [mod, pres] = ST.course.split(" ");
+const who = [ST.repeat ? "repeating the course" : "taking the course for the first time", `taking ${ST.credits} credits`].join(", ");
+$("stTitle").textContent = `Meet a student in course ${mod}, ${pres.slice(0, 4)}.`;
+$("stLead").textContent = `${who[0].toUpperCase() + who.slice(1)}. Watch what the data showed, week by week, next to the students who passed the same course.`;
+$("leadText").innerHTML = `is the median warning time. <b class="hl-n">${fmt(WN.flagged)}</b> of the ${fmt(WN.withdrew)} students who withdrew after day ${WN.day} were flagged as high risk on day ${WN.day}, long before they left.`;
+$("stNote").textContent = `A real enrollment from the data, chosen automatically by build_data.py. Risk scores are out-of-fold predictions from the day-${WN.day} Logistic Regression model (ROC-AUC ${WN.auc} on ${fmt(WN.rows)} enrollments). The score ranks risk; it is not an exact probability.`;
+
+let timers = [];
+function playTimeline() {
+  timers.forEach(clearTimeout); timers = [];
+  const svg = $("timeline"), L = 50, R = 790, T = 30, B = 240;
+  const lastDay = ST.weekly.length * 7 - 7, left = ST.leftDay, day = WN.day;
+  const max = Math.max(...ST.peers, ...ST.weekly) * 1.15;
+  const x = d => L + (R - L) * d / lastDay, y = v => B - (B - T - 40) * v / max;
+  const path = (arr, upTo) => arr.map((v, i) => [i * 7, v]).filter(([d]) => d <= upTo)
+    .map(([d, v], i) => `${i ? "L" : "M"}${x(d).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const cardW = 230, cardH = 24 + ST.signs.length * 17;
+  let h = `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#c9cdd4"/>`;
+  [[0, "start"], [day, "middle"], [left, "middle"]].forEach(([d, a]) => h += `<text x="${x(d)}" y="${B + 22}" font-size="13" fill="#5f6673" text-anchor="${a}">Day ${d}</text>`);
+  h += `<g font-size="13"><circle cx="${L + 6}" cy="12" r="5" fill="var(--passed)" opacity=".55"/><text x="${L + 16}" y="16" fill="#5f6673">Average passing student</text>
+        <circle cx="${L + 196}" cy="12" r="5" fill="var(--withdrawn)"/><text x="${L + 206}" y="16" fill="#5f6673">This student</text></g>`;
+  h += `<path id="tlPeers" d="${path(ST.peers, lastDay)}" fill="none" stroke="var(--passed)" stroke-width="3" opacity=".55" stroke-linejoin="round"/>`;
+  h += `<path id="tlMe" d="${path(ST.weekly, left)}" fill="none" stroke="var(--withdrawn)" stroke-width="3.5" stroke-linejoin="round"/>`;
+  h += `<g id="tlFlag" class="fade"><line x1="${x(day)}" y1="${T + 10}" x2="${x(day)}" y2="${B}" stroke="#a32d2d" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <rect x="${x(day) + 8}" y="${T + 10}" width="${cardW}" height="${cardH}" rx="8" fill="#fcebeb" stroke="#f09595"/>
+        <text x="${x(day) + 20}" y="${T + 30}" font-size="14" font-weight="700" fill="#791f1f">Day ${day}: high risk, ${ST.risk}</text>
+        ${ST.signs.map((s, i) => `<text x="${x(day) + 20}" y="${T + 49 + i * 17}" font-size="12.5" fill="#a32d2d">${s}</text>`).join("")}</g>`;
+  h += `<g id="tlLeft" class="fade"><line x1="${x(left)}" y1="${T + 10}" x2="${x(left)}" y2="${B}" stroke="#444441" stroke-width="1.5"/>
+        <rect x="${x(left) - 96}" y="${T + 10}" width="88" height="28" rx="8" fill="#f1efe8" stroke="#b4b2a9"/>
+        <text x="${x(left) - 52}" y="${T + 29}" font-size="13" font-weight="700" fill="#444441" text-anchor="middle">Withdrew</text></g>`;
+  const gy = B - 26, mid = (x(day) + x(left)) / 2;
+  h += `<g id="tlGap" class="fade"><line x1="${x(day) + 2}" y1="${gy}" x2="${x(left) - 2}" y2="${gy}" stroke="var(--navy)" stroke-width="2.5"/>
+        <line x1="${x(day) + 2}" y1="${gy - 8}" x2="${x(day) + 2}" y2="${gy + 8}" stroke="var(--navy)" stroke-width="2.5"/>
+        <line x1="${x(left) - 2}" y1="${gy - 8}" x2="${x(left) - 2}" y2="${gy + 8}" stroke="var(--navy)" stroke-width="2.5"/>
+        <rect x="${mid - 70}" y="${gy - 15}" width="140" height="30" rx="15" fill="var(--navy)"/>
+        <text x="${mid}" y="${gy + 5}" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">${left - day} days to act</text></g>`;
+  svg.innerHTML = h;
+  $("countdown").classList.remove("on"); $("leadDays").textContent = "0";
+  const total = 4200;
+  [["tlPeers", total], ["tlMe", total * left / lastDay]].forEach(([id, ms]) => {
+    const p = $(id), len = p.getTotalLength();
+    p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.getBoundingClientRect();
+    p.style.transition = `stroke-dashoffset ${ms}ms linear`; p.style.strokeDashoffset = 0;
+  });
+  timers.push(setTimeout(() => $("tlFlag").classList.add("on"), total * day / lastDay));
+  timers.push(setTimeout(() => $("tlLeft").classList.add("on"), total * left / lastDay));
+  timers.push(setTimeout(() => $("tlGap").classList.add("on"), total * left / lastDay + 700));
+  timers.push(setTimeout(() => { $("countdown").classList.add("on"); countUp($("leadDays"), WN.medianLead, "", 1300); }, total * left / lastDay + 1500));
+}
+$("replay").addEventListener("click", playTimeline);
+
+const once = {
+  hero: () => document.querySelectorAll("#hero [data-v]").forEach(el => countUp(el, D[el.dataset.v])),
+  s1: () => { document.querySelectorAll("#s1 [data-v]").forEach(el => countUp(el, D[el.dataset.v])); paintDots(); },
+  s2: drawChart,
+  s3: () => { countUp($("taskYes"), FT.submitted.rate * 100, "%"); countUp($("taskNo"), FT.missed.rate * 100, "%"); },
+  s4: () => document.querySelectorAll("#factors .bar b").forEach((b, i) => setTimeout(() => b.style.width = (b.dataset.w / 0.6 * 100) + "%", i * 120)),
+  s5: playTimeline
+};
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.querySelector(".reveal")?.classList.add("in");
+  const fn = once[e.target.id]; if (fn) { delete once[e.target.id]; setTimeout(fn, 300); }
+}), { threshold: 0.35 });
+document.querySelectorAll("section").forEach(s => io.observe(s));
+addEventListener("scroll", () => {
+  const h = document.documentElement;
+  $("progress").style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%";
+}, { passive: true });
+</script>
+</body>
+</html>
