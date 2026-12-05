@@ -8,14 +8,16 @@ This is an end-to-end Business Intelligence project on the Open University Learn
 - predicts which students are at risk;
 - turns the prediction into an early-warning tool for student advisors.
 
-**Stack:** SSIS (ETL), SQL Server (star schema), Power BI (DAX dashboard), Python / scikit-learn (machine learning)
+**Power BI Course · Group 23 · Education domain**
+
+**Stack:** SSIS (ETL), SQL Server (galaxy schema), Power BI (DAX dashboard), Python / scikit-learn (machine learning)
 
 ---
 
 ## Pipeline
 
 ```
-7 raw CSV files ──► SSIS (clean + load) ──► stg tables ──► Build Star Schema ──► dbo star schema
+7 raw CSV files ──► SSIS (clean + load) ──► stg tables ──► Build Star Schema ──► dbo galaxy schema
                                                                                    │
                                      Power BI dashboard ◄──────────────────────────┤
                                                 ▲                                  │
@@ -73,9 +75,9 @@ The `DataFolder` project parameter holds the path to the CSV files. To run on an
 | Duplicates | removed |
 | Ghost students (activity without enrollment) | removed |
 
-## 3. Star schema (SQL Server, database `Education`)
+## 3. Galaxy schema (SQL Server, database `Education`)
 
-Dimensions link only to facts, and no dimension links to another dimension. There are 10 foreign keys, all from a fact to a dimension.
+The model is a **galaxy schema** (also called a fact constellation): 4 fact tables at different grains share the same dimensions (`Dim_Student`, `Dim_Course`). Each fact with its dimensions is a star. Dimensions link only to facts, and no dimension links to another dimension. There are 10 foreign keys, all from a fact to a dimension.
 
 | Table | Type | One row = | Rows |
 |---|---|---|---|
@@ -156,7 +158,7 @@ Run the Bonus notebook last, because both notebooks write `dbo.Fact_Withdrawal_R
 
 ---
 
-## Team
+## Team (Group 23)
 
 | # | Name | ID |
 |---|---|---|
