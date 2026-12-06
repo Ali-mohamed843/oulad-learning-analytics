@@ -37,7 +37,7 @@ Run order after any data change: **SSIS → ML notebooks → Power BI Refresh**.
 | `03_SQL_Server` | `01_Create_Database_and_Staging_Tables.sql`, `Create_Star_Schema_Tables.sql` |
 | `04_PowerBI` | `OULAD_Dashboard.pbix` (4 pages) |
 | `05_Machine_Learning` | `OULAD_Withdrawal_Prediction.ipynb`, `OULAD_Withdrawal_Prediction_Bonus.ipynb`, their CSV outputs, `requirements.txt` |
-| `06_Documentation` | `OULAD_Project_Report.pdf` (full project report) |
+| `06_Documentation` | `OULAD_Project_Report.pdf` (full project report) and `OULAD_Project_Report.docx` (Word copy) |
 | `07_Data_Story` | `index.html` (scrolling data story), `data.js`, `build_data.py` |
 
 ---
