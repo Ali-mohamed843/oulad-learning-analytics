@@ -94,7 +94,7 @@ The model is a **galaxy schema** (also called a fact constellation): 4 fact tabl
 
 - The dashboard imports the tables from `localhost` / `Education`.
 - All relationships are one-to-many and single direction.
-- 28 DAX measures, each stored on the fact table it summarises.
+- 18 DAX measures, each stored on the fact table it summarises.
 - The module and presentation slicers are synced across all pages.
 
 | Page | Answers |
@@ -102,7 +102,7 @@ The model is a **galaxy schema** (also called a fact constellation): 4 fact tabl
 | **Overview** | 28,656 students, 32,430 enrollments, 47.21% pass rate, 31.17% withdrawal rate. Withdrawal by module, by term and by final result. |
 | **Who Withdraws** | Withdrawal by age, education, deprivation (IMD), disability and region. |
 | **Engagement** | Clicks vs final result, activity types, assessment scores, late submissions, clicks vs score. |
-| **Early Warning** | Advisor action list of the highest-risk students with their warning signs, plus what-if slicers for advisor capacity, success rate and tuition fee. |
+| **Early Warning** | Advisor action list of the highest-risk students with their warning signs, cards for scored and high-risk students, and high-risk students by module. |
 
 ## 5. Machine Learning
 
@@ -128,7 +128,7 @@ There are two notebooks in `05_Machine_Learning`. Both read their data from SQL 
 | High | 34.7% |
 
 - **Output:** risk score, risk level and warning signs for every student still registered on day 30. They are written to `dbo.Fact_Withdrawal_Risk` (6,128 High risk) and feed the Early Warning page. Test-set predictions are saved to `withdrawal_predictions.csv`.
-- **Business meaning:** calling the top 1,000 students on the list reaches 502 real withdrawers; a random list reaches 181 (2.8 times better). At a 20% success rate and £2,500 per enrollment, that protects about £251,000 in tuition.
+- **Business meaning:** calling the top 1,000 students on the list reaches 502 real withdrawers; a random list reaches 181 (2.8 times better).
 
 Run the Bonus notebook last, because both notebooks write `dbo.Fact_Withdrawal_Risk` and the dashboard uses the day-30 results.
 
